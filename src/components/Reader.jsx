@@ -34,19 +34,19 @@ function Verse({ entry, onList, onStep }) {
   return (
     <>
       <div className="verse" key={entry}>
-        <blockquote lang="hi" cite={poet.source} ref={heading} tabIndex={-1}>
+        <blockquote lang="hi" ref={heading} tabIndex={-1}>
           {couplet.lines.map((l) => (
             <p key={l} className={l === text || (phrase && l.includes(text)) ? 'chosen' : undefined}>{l}</p>
           ))}
         </blockquote>
-        <h2>
-          <span lang="hi">{poet.hi}</span>
-          <span className="en">{poet.en}</span>
-        </h2>
-        {poet.years && <p className="quiet">{poet.years}, {poet.place}</p>}
+        <h2 lang="hi">{poet.hi}</h2>
+        {poet.years && <p className="quiet">{poet.years}</p>}
         {couplet.sungBy && <p className="quiet">Sung by {couplet.sungBy}</p>}
         {couplet.firstLine && <p className="quiet">Opening line of the ghazal</p>}
-        <p><a href={poet.source} target="_blank" rel="noreferrer">{poet.sourceName}<span className="sr"> (opens in a new tab)</span></a></p>
+        <p className="dedication">
+          With ❤️,
+          <span lang="hi">एक <b>ख़ाकसार</b> की जानिब से उसकी <b>मुन्तज़िर</b> के लिए।</span>
+        </p>
       </div>
       <div className="steps">
         <button type="button" className="round" onClick={() => onStep(-1)} aria-label="Previous verse"><Icon d="M15 5l-7 7 7 7" /></button>
@@ -76,7 +76,7 @@ function List({ onChoose }) {
       <p className="quiet">Pick one and the view flies to it. It turns gold everywhere it appears.</p>
       {main.map(({ key, poet, items }) => (
         <details key={key} name="poet">
-          <summary><span lang="hi">{poet.hi}</span><span className="en">{poet.en}</span></summary>
+          <summary><span lang="hi">{poet.hi}</span></summary>
           <Rows items={items} onChoose={onChoose} />
         </details>
       ))}

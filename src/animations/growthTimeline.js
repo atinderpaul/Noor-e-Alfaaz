@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 
 /**
- * One master timeline (~30 s) drives the flower AND the camera, so they stay in step.
+ * One master timeline (30 beats, played in 20 s) drives the flower AND the camera, so they stay in step.
  *
  *  0–5   a tiny closed bud of sentences appears on a short stem
  *  5–10  the bud grows, the stem rises, sentences keep arriving, sepals and leaves form
@@ -10,7 +10,8 @@ import gsap from 'gsap'
  *  23–27 full bloom settles
  *  27–30 cinematic reveal with the mirror reflection, then free orbit
  */
-export const DURATION = 30
+export const DURATION = 30 // length in beats, the unit of every time below
+const SECONDS = 20 // how long it takes to play
 
 export function createGrowthTimeline(u, cam, { onComplete } = {}) {
   const set = {
@@ -34,5 +35,5 @@ export function createGrowthTimeline(u, cam, { onComplete } = {}) {
     .to(cam, { radius: 10.5, az: 162, el: 30, follow: 0.6, ty: 5.6, duration: 7, ease: 'sine.inOut' }, 16)
     .to(cam, { radius: 23, az: 206, el: 6, follow: 0, ty: 2.4, duration: 4, ease: 'sine.inOut' }, 23)
     .to(cam, { radius: 21, az: 236, el: 5, ty: 2.1, duration: 3, ease: 'sine.inOut' }, 27)
-  return tl
+  return tl.timeScale(DURATION / SECONDS)
 }

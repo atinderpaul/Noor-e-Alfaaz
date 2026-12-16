@@ -2,7 +2,7 @@
 @font-face { font-family: 'Noor'; src: url('./fonts/ui-latin-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 
 /* the flower's own colours: night, petal, blush, the gold of a chosen line */
-:root { --night: 7 3 6; --blush: #fbe3e9; --soft: #d9b6c1; --petal: #f594b1; --gold: #ffd27a; --line: rgb(245 148 177 / 0.22); }
+:root { --night: 7 3 6; --blush: #fbe3e9; --soft: #d9b6c1; --petal: #f594b1; --gold: #ffd27a; --teal: #2fd0c3; --line: rgb(245 148 177 / 0.22); }
 
 html, body, #root { margin: 0; height: 100%; background: rgb(var(--night)); overflow: hidden; overscroll-behavior: none; }
 body { position: fixed; inset: 0; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
@@ -27,6 +27,13 @@ canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
   display: flex; gap: 10px;
 }
 
+.github {
+  position: fixed; left: max(20px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top));
+  width: 44px; height: 44px; display: grid; place-items: center; border-radius: 22px; background: rgb(var(--night) / 0.72); color: var(--blush); touch-action: manipulation;
+}
+.github:hover { color: #fff; }
+.github:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
 /* the panel has no edge: the night simply closes in behind the words */
 .reader {
   position: fixed; inset: 0 0 0 auto; width: min(500px, 100vw); box-sizing: border-box; display: flex; flex-direction: column;
@@ -48,8 +55,9 @@ canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
 .en { display: block; font: 400 1rem/1.5 'Noor', Georgia, serif; color: var(--soft); }
 .reader p { margin: 0 0 4px; }
 .quiet { color: var(--soft); }
-.reader a { display: inline-block; padding: 8px 0; color: var(--petal); text-underline-offset: 4px; text-decoration-color: rgb(245 148 177 / 0.5); }
-.reader a:hover { color: #fff; }
+.reader .dedication { margin-top: 20px; }
+.dedication span { display: block; font-size: 1.125rem; line-height: 1.7; }
+.dedication b { font-weight: inherit; color: var(--teal); }
 .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 24px; }
 
 .list { padding-bottom: 24px; }
@@ -71,7 +79,7 @@ canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
   .bar.beside { display: none; }
   .reader .back { display: inline-block; }
   .reader {
-    inset: auto 0 0 0; width: auto; max-height: 56dvh; transition: transform 0.2s ease-out;
+    inset: auto 0 0 0; width: auto; max-height: 62dvh; transition: transform 0.2s ease-out;
     background: linear-gradient(to top, rgb(var(--night) / 0.97) 84%, rgb(var(--night) / 0)); animation-name: rise;
   }
   .reader.tall { max-height: 88dvh; background: rgb(var(--night) / 0.97); }
@@ -83,16 +91,17 @@ canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
   .reader blockquote { margin-bottom: 14px; font-size: 1.375rem; line-height: 1.6; }
   .reader blockquote p { margin-bottom: 6px; }
   .verse h2 { padding-top: 12px; font-size: 1.125rem; }
-  .verse .en { display: inline; margin-left: 10px; }
+  .reader .dedication { margin-top: 8px; }
   .steps { padding-top: 10px; }
 }
 /* phones on their side */
 @media (max-height: 500px) and (orientation: landscape) {
   .reader { width: min(430px, 56vw); }
-  .scroll { margin-left: 56px; padding: 20px 20px 16px 4px; }
+  .scroll { margin-left: 56px; padding: 14px 20px 10px 4px; }
   .reader .close { top: 12px; right: 12px; }
   .reader blockquote { margin: 0 44px 12px 0; font-size: 1.25rem; line-height: 1.55; }
   .verse h2 { padding-top: 10px; }
-  .steps { padding-top: 10px; }
+  .reader .dedication { margin-top: 4px; }
+  .steps { padding-top: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .reader, .verse { animation: none; transition: none; } }
