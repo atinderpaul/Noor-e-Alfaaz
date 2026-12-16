@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-single/
+.impeccable/
+.vercel/
+.env
+.env.*
+*.mp4
+.DS_Store
+Thumbs.db
