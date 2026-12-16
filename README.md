@@ -28,6 +28,8 @@ No install: download `love-flower-standalone.html` and double-click it.
 | Move | Right-drag | Two fingers (one finger up close) | Arrow keys |
 | Zoom | Scroll | Pinch | + and - |
 
+The coloured dot at the top right switches the flower between teal and pink.
+
 `R` replays the growth, `H` hides the buttons, `Esc` closes the panel. **All verses** lists every verse by poet; pick one and the view flies to it.
 
 ## Change the poetry

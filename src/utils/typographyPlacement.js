@@ -132,7 +132,7 @@ export function pack(words, rnd) {
   const A = (k) => new Float32Array(n * k)
   const at = {
     iPos0: A(3), iPos1: A(3), iTan0: A(3), iTan1: A(3), iNrm0: A(3), iNrm1: A(3), iHinge: A(3),
-    iUV: A(4), iShape: A(4), iFrom: A(4), iColor: A(4), iMeta: A(4),
+    iUV: A(4), iShape: A(4), iFrom: A(4), iColor: A(4), iPink: A(3), iMeta: A(4),
   }
   words.forEach((w, i) => {
     const [p0, p1] = w.pose
@@ -147,6 +147,7 @@ export function pack(words, rnd) {
     const a = rnd() * Math.PI * 2, el = (rnd() - 0.35) * 1.1, rad = 1.4 + rnd() * 2.8
     at.iFrom.set([Math.cos(a) * Math.cos(el) * rad, Math.sin(el) * rad, Math.sin(a) * Math.cos(el) * rad, w.delay], i * 4)
     at.iColor.set([w.color.r, w.color.g, w.color.b, rnd()], i * 4)
+    ;(w.pink ?? w.color).toArray(at.iPink, i * 3)
     at.iMeta.set([w.comp, w.open ?? 0, w.sway ?? 0, w.aux ?? 0], i * 4)
   })
   return at

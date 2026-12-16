@@ -36,7 +36,7 @@ function useShadowTexture() {
 }
 
 /** Glossy black planar mirror (real re-rendered reflection) with soft contact shadows. */
-export default function ReflectiveFloor({ resolution = 1024 }) {
+export default function ReflectiveFloor({ resolution = 1024, color }) {
   const noise = useNoiseTexture()
   const shadow = useShadowTexture()
   return (
@@ -55,7 +55,7 @@ export default function ReflectiveFloor({ resolution = 1024 }) {
           maxDepthThreshold={1.6}
           distortion={0.06}
           distortionMap={noise}
-          color="#1a1418"
+          color={color}
           metalness={0}
           roughness={0.75}
         />

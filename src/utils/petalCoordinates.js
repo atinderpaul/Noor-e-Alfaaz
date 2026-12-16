@@ -9,10 +9,16 @@ const clamp = THREE.MathUtils.clamp
 const smooth = THREE.MathUtils.smoothstep
 
 const PAL = {
-  petal: [[0, '#3f0619'], [0.2, '#7c0f38'], [0.42, '#bf1f5c'], [0.64, '#e4517f'], [0.84, '#f594b1'], [1, '#fcd6df']],
-  innerPetal: [[0, '#4a0626'], [0.4, '#9a1050'], [0.75, '#d43c78'], [1, '#f287ac']],
-  edge: [[0, '#f6a9bf'], [0.55, '#fbc9d3'], [1, '#f1cf9f']],
-  centre: [[0, '#fbedc8'], [0.5, '#ecc58a'], [1, '#c9607f']],
+  petal: [[0, '#022a30'], [0.2, '#00505a'], [0.42, '#008a8c'], [0.64, '#00b8ae'], [0.84, '#2fdccb'], [1, '#a8f5e8']],
+  innerPetal: [[0, '#03313c'], [0.4, '#006472'], [0.75, '#00a0a4'], [1, '#35d2c8']],
+  layer: [[0, '#003a4a'], [0.3, '#006a80'], [0.55, '#009c9c'], [0.8, '#00c4ae'], [1, '#4fe6d2']], // heart -> outermost petal
+  edge: [[0, '#8fe6db'], [0.55, '#bdf1ea'], [1, '#e6f3cf']],
+  centre: [[0, '#fbedc8'], [0.5, '#ecc58a'], [1, '#2f9f98']],
+  // the same flower in pink
+  pinkPetal: [[0, '#3f0619'], [0.2, '#7c0f38'], [0.42, '#bf1f5c'], [0.64, '#e4517f'], [0.84, '#f594b1'], [1, '#fcd6df']],
+  pinkInner: [[0, '#4a0626'], [0.4, '#9a1050'], [0.75, '#d43c78'], [1, '#f287ac']],
+  pinkEdge: [[0, '#f6a9bf'], [0.55, '#fbc9d3'], [1, '#f1cf9f']],
+  pinkCentre: [[0, '#fbedc8'], [0.5, '#ecc58a'], [1, '#c9607f']],
   stem: [[0, '#0d3524'], [0.5, '#1d6a45'], [1, '#4f9d6e']],
   leaf: [[0, '#13492f'], [0.45, '#2f8f5c'], [1, '#a8d8b0']],
   sepal: [[0, '#164a31'], [1, '#86c196']],
@@ -181,11 +187,17 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
     }
   }
 
-  const TINTS = [new THREE.Color('#9e0f3e'), new THREE.Color('#c2187a'), new THREE.Color('#f7c8d2'), new THREE.Color('#f2d9bf')]
-  function drawPetal(P, comp, palette, k, dBase, openDelay) {
+  const TINTS = [new THREE.Color('#003f55'), new THREE.Color('#0095b0'), new THREE.Color('#00b58a'), new THREE.Color('#7df0df')]
+  const PINKS = [new THREE.Color('#9e0f3e'), new THREE.Color('#c2187a'), new THREE.Color('#f7c8d2'), new THREE.Color('#f2d9bf')]
+  function drawPetal(P, comp, [palette, pinkPalette], k, dBase, openDelay) {
     const S = petalGuide(P)
-    // each petal gets its own nuance: raspberry, magenta, blush or ivory-champagne
-    const tint = TINTS[Math.floor(rnd() * TINTS.length)], tintAmt = comp === COMP.PETAL ? 0.12 + rnd() * 0.22 : 0
+    // each petal gets its own nuance: deep petrol, lagoon, sea green or pale aqua
+    // (in pink: raspberry, magenta, blush or ivory-champagne)
+    const hue = Math.floor(rnd() * TINTS.length), more = comp === COMP.PETAL ? rnd() : 0
+    const tint = TINTS[hue], tintAmt = comp === COMP.PETAL ? 0.2 + more * 0.35 : 0
+    const pinkTint = PINKS[hue], pinkAmt = comp === COMP.PETAL ? 0.12 + more * 0.22 : 0
+    // the shade runs from deep petrol at the heart to pale aqua outside, and neighbours alternate darker and lighter
+    const petal = comp === COMP.PETAL, layer = lerpColor(PAL.layer, k), light = petal ? 0.42 + 0.83 * ((P.theta * 1.7) % 1) : 1
     const hinge = S(0, 0, 1)
     const K = Math.round(clamp((2 * P.W) / sp(0.078), 5, 34))
     const sheets = k > 0.35 || comp === COMP.SEPAL ? [0, 1] : [0]
@@ -208,8 +220,10 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
             const u = w.tc
             const tone = 0.06 + u * 0.78 + Math.abs(v0) * 0.08 + (rnd() - 0.5) * 0.12
             const c = lerpColor(palette, tone)
-            c.lerp(tint, tintAmt).multiplyScalar((0.55 + 0.45 * smooth(u, 0, 0.55)) * (sheet ? 0.55 : 1))
-            Object.assign(w, { comp, color: c, hinge, delay: clamp(dBase + u * 0.06 + rnd() * 0.04, 0, 1), open: openDelay, sway: 1, aux: k })
+            const pink = petal ? lerpColor(pinkPalette, tone).lerp(pinkTint, pinkAmt).multiplyScalar((0.55 + 0.45 * smooth(u, 0, 0.55)) * (sheet ? 0.55 : 1)) : undefined
+            if (petal) c.lerp(layer, 0.4)
+            c.lerp(tint, tintAmt).multiplyScalar(light * (petal ? 0.34 + 0.66 * smooth(u, 0.1, 0.9) : 0.55 + 0.45 * smooth(u, 0, 0.55)) * (sheet ? 0.55 : 1))
+            Object.assign(w, { comp, color: c, pink, hinge, delay: clamp(dBase + u * 0.06 + rnd() * 0.04, 0, 1), open: openDelay, sway: 1, aux: k })
           },
         })
       }
@@ -219,8 +233,10 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
       layLine(ctx, {
         S, line: (t) => [t, side * 0.975], t0: 0.04, t1: 0.995, hScale: () => (comp === COMP.SEPAL ? 0.04 : 0.032 + 0.03 * k), gap: 0.1,
         decorate: (w) => {
-          const c = comp === COMP.SEPAL ? lerpColor(PAL.sepal, 0.9) : lerpColor(PAL.edge, rnd() * 0.7 + 0.3 * w.tc).lerp(tint, tintAmt).multiplyScalar(0.62 + 0.18 * k)
-          Object.assign(w, { comp, color: c, hinge, delay: clamp(dBase + 0.03 + w.tc * 0.05, 0, 1), open: openDelay, sway: 1, aux: k })
+          const tone = comp === COMP.SEPAL ? 0 : rnd() * 0.7 + 0.3 * w.tc
+          const pink = petal ? lerpColor(PAL.pinkEdge, tone).lerp(pinkTint, pinkAmt).multiplyScalar(0.62 + 0.18 * k) : undefined
+          const c = comp === COMP.SEPAL ? lerpColor(PAL.sepal, 0.9) : lerpColor(PAL.edge, tone).lerp(tint, tintAmt * 0.5).multiplyScalar(0.7 + 0.25 * k)
+          Object.assign(w, { comp, color: c, pink, hinge, delay: clamp(dBase + 0.03 + w.tc * 0.05, 0, 1), open: openDelay, sway: 1, aux: k })
         },
       })
     }
@@ -231,7 +247,7 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
     drawPetal({
       theta: (i / 5) * Math.PI * 2 + 0.3, r0: 0.34, L: 1.05 + rnd() * 0.2, W: 0.3, lift: -0.12, seed: rnd() * 6, shape: sepalShape,
       phi: [12, 118 + rnd() * 10], bend: [-14, 26], wrap: [0.9, 0.2], cup: [0.6, 0.3], roll: [0, 0],
-    }, COMP.SEPAL, PAL.sepal, 0.5, 0.16 + rnd() * 0.06, rnd() * 0.04)
+    }, COMP.SEPAL, [PAL.sepal], 0.5, 0.16 + rnd() * 0.06, rnd() * 0.04)
   }
 
   /* ------------------------------------------------ petals: phyllotaxis, inner -> outer ---- */
@@ -252,7 +268,7 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
       wrap: [1.0, Math.max(0.12, 0.95 - 0.8 * k)],
       cup: [1.0, 0.95 - 0.5 * k],
       roll: [0, 0.4 * k],
-    }, COMP.PETAL, k < 0.3 ? PAL.innerPetal : PAL.petal, k,
+    }, COMP.PETAL, k < 0.3 ? [PAL.innerPetal, PAL.pinkInner] : [PAL.petal, PAL.pinkPetal], k,
     (1 - k) * 0.66, clamp((1 - k) * 0.72 + rnd() * 0.05, 0, 1))
   }
 
@@ -274,8 +290,8 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
         hScale: (t) => 0.55 + 0.45 * t, // sentences shrink toward the heart of the spiral
         decorate: (w) => {
           const t = w.ab[0] / d.R
-          const c = lerpColor(PAL.centre, t * 0.9 + (rnd() - 0.5) * 0.12).multiplyScalar(0.8 + 0.2 * t)
-          Object.assign(w, { comp: COMP.CENTRE, color: c, hinge: w.pose[1].P.clone(), delay: clamp(0.92 - t * 0.14 - di * 0.02 + rnd() * 0.02, 0, 1), sway: 1 })
+          const tone = t * 0.9 + (rnd() - 0.5) * 0.12, [c, pink] = [PAL.centre, PAL.pinkCentre].map((p) => lerpColor(p, tone).multiplyScalar(0.8 + 0.2 * t))
+          Object.assign(w, { comp: COMP.CENTRE, color: c, pink, hinge: w.pose[1].P.clone(), delay: clamp(0.92 - t * 0.14 - di * 0.02 + rnd() * 0.02, 0, 1), sway: 1 })
         },
       })
     }

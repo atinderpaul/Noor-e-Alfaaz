@@ -5,12 +5,12 @@
 //   GLOW  — a faint additive trail on sentences while they travel
 
 const vertex = /* glsl */ `
-  attribute vec3 iPos0, iPos1, iTan0, iTan1, iNrm0, iNrm1, iHinge;
+  attribute vec3 iPos0, iPos1, iTan0, iTan1, iNrm0, iNrm1, iHinge, iPink;
   attribute vec4 iUV, iShape, iFrom, iColor, iMeta;
 
   uniform float uTime, uGrow, uAssemble, uBudScale, uBloom, uLeaf, uLeafOpen, uSway;
   uniform vec3 uB0, uB1, uB2, uB3, uHeadBase;
-  uniform float uSwayTime, uSel, uHover;
+  uniform float uSwayTime, uSel, uHover, uPink;
   uniform vec2 uSelUv;
 
   varying vec2 vUv;
@@ -101,14 +101,14 @@ const vertex = /* glsl */ `
     vVis = smoothstep(0.02, 0.45, local);
     vFly = 1.0 - settle;
 
-    // ---- light: soft pink key, champagne rim, low ambient
+    // ---- light: soft key, pale rim, low ambient (teal, or pink when uPink is 1)
     vec3 V = normalize(cameraPosition - wp);
     vec3 L = normalize(vec3(0.45, 0.85, 0.55));
     float diff = abs(dot(N, L));
     float rim = pow(1.0 - abs(dot(N, V)), 3.0);
-    vec3 base = iColor.rgb;
-    vColor = base * (0.28 + 0.8 * diff) * vec3(1.0, 0.95, 0.97)
-           + vec3(1.0, 0.86, 0.62) * rim * 0.12 * (0.3 + dot(base, vec3(0.33)));
+    vec3 base = mix(iColor.rgb, iPink, uPink);
+    vColor = base * (0.28 + 0.8 * diff) * mix(vec3(0.96, 1.0, 0.99), vec3(1.0, 0.95, 0.97), uPink)
+           + mix(vec3(0.62, 1.0, 0.93), vec3(1.0, 0.86, 0.62), uPink) * rim * 0.12 * (0.3 + dot(base, vec3(0.33)));
     if (wp.y < 0.0) vVis = 0.0;
 
     // ---- reading aids: the torch, and the mark on the line being read (colour only)
@@ -141,7 +141,7 @@ const fragHead = /* glsl */ `
 export const solidVertex = vertex
 export const solidFragment = fragHead + /* glsl */ `
   uniform vec3 uTorchPos, uTorchDir;
-  uniform float uTorch, uFocus;
+  uniform float uTorch, uFocus, uPink;
   void main() {
     if (vVis < 0.002) discard;
     vec3 uv = atlasUv();
@@ -153,14 +153,14 @@ export const solidFragment = fragHead + /* glsl */ `
     float th = mix(1.0, 0.42, vVis);
     float cov = smoothstep(th - 0.14, th + 0.14, a);
     if (cov < 0.01) discard;
-    vec3 col = vColor * (1.0 + 0.45 * vFly) + vec3(1.0, 0.9, 0.75) * 0.1 * vFly;
+    vec3 col = vColor * (1.0 + 0.45 * vFly) + mix(vec3(0.75, 1.0, 0.95), vec3(1.0, 0.9, 0.75), uPink) * 0.1 * vFly;
     // a torch held at the camera: lights what is in the middle of the view, in the line's own hue
     vec3 ray = vWp - uTorchPos;
     float dist = length(ray);
     float cone = smoothstep(0.955, 0.994, dot(ray / dist, uTorchDir));
     float behind = max(dist / uFocus - 1.0, 0.0) * 3.5;
     float m = max(max(vBase.r, vBase.g), max(vBase.b, 1e-3));
-    vec3 lit = mix(vBase / m, vec3(1.0, 0.94, 0.82), 0.22) * min(1.0, 1.7 * sqrt(m)) * (0.55 + 0.45 * vFace) * vTone;
+    vec3 lit = mix(vBase / m, mix(vec3(0.88, 1.0, 0.97), vec3(1.0, 0.94, 0.82), uPink), mix(0.16, 0.22, uPink)) * min(1.0, 1.7 * sqrt(m)) * (0.55 + 0.45 * vFace) * vTone;
     col = mix(col, max(col, lit), uTorch * cone / (1.0 + behind * behind));
     col = mix(col, vec3(1.0, 0.80, 0.30), vMark);
     gl_FragColor = vec4(col, cov);
