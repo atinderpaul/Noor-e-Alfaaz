@@ -282,7 +282,6 @@ export function buildFlower(entries, { seed = 11, density = 1 } = {}) {
   })
 
   const attributes = pack(ctx.out, rnd)
-  const langs = new Set(ctx.out.map((w) => w.ph.lang))
   const phraseIds = Uint16Array.from(ctx.out, (w) => w.ph.id) // which line each quad shows
-  return { attributes, phraseIds, count: ctx.out.length, languages: langs.size, headBase }
+  return { attributes, phraseIds, count: ctx.out.length, distinct: new Set(phraseIds).size, headBase }
 }

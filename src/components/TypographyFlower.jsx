@@ -23,7 +23,7 @@ export default function TypographyFlower({ atlas, flower, uniforms, pickRef }) {
   }, [flower])
 
   const [solid, glow, picker] = useMemo(() => {
-    const u = { ...uniforms, uMap: { value: atlas.texture }, uAtlasSize: { value: new THREE.Vector2(atlas.canvas.width, atlas.canvas.height) } }
+    const u = { ...uniforms, uMap: { value: atlas.texture }, uAtlasSize: { value: new THREE.Vector2(...atlas.size) } }
     return [
       new THREE.ShaderMaterial({ uniforms: u, vertexShader: solidVertex, fragmentShader: solidFragment, side: THREE.DoubleSide, alphaToCoverage: true }),
       new THREE.ShaderMaterial({

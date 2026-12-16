@@ -70,6 +70,16 @@ const vertex = /* glsl */ `
     target = R * target; T = R * T; N = R * N;
     vec3 B = cross(N, T);
 
+    // ---- text always reads left to right on screen: the letters turn inside their quad,
+    //      the quad itself (and so the flower's shape) stays as it is
+    if (local > 0.7) {
+      vec3 vp = (viewMatrix * vec4(target, 1.0)).xyz, vt = mat3(viewMatrix) * T;
+      bool back = dot(N, cameraPosition - target) < 0.0;
+      bool left = vp.x * vt.z - vt.x * vp.z < 0.0;
+      if (left) vUv.x = 1.0 - vUv.x;
+      if (left != back) vUv.y = 1.0 - vUv.y;
+    }
+
     len *= scale; h *= scale;
     vec3 surf = T * (p.x * len) + B * (p.y * h)
               + N * (iShape.z * scale * 4.0 * p.x * p.x + iShape.w * scale * 4.0 * p.y * p.y);
@@ -114,7 +124,7 @@ const vertex = /* glsl */ `
 `
 
 const fragHead = /* glsl */ `
-  uniform sampler2D uMap;
+  uniform highp sampler2DArray uMap;
   uniform vec2 uAtlasSize;
   varying vec2 vUv;
   varying vec4 vRect;
@@ -122,9 +132,9 @@ const fragHead = /* glsl */ `
   varying float vVis, vFly, vFace, vMark, vTone;
   varying vec3 vWp, vBase;
   flat varying float vId;
-  vec2 atlasUv() {
-    float x = gl_FrontFacing ? vUv.x : 1.0 - vUv.x;   // readable from behind as well
-    return vec2(mix(vRect.x, vRect.z, x), mix(vRect.y, vRect.w, vUv.y));
+  vec3 atlasUv() {
+    float layer = floor(vRect.x * 0.5 + 1e-4);
+    return vec3(mix(vRect.x, vRect.z, vUv.x) - layer * 2.0, mix(vRect.y, vRect.w, vUv.y), layer);
   }
 `
 
@@ -134,10 +144,10 @@ export const solidFragment = fragHead + /* glsl */ `
   uniform float uTorch, uFocus;
   void main() {
     if (vVis < 0.002) discard;
-    vec2 uv = atlasUv();
-    float a = texture2D(uMap, uv).a;
+    vec3 uv = atlasUv();
+    float a = texture(uMap, uv).r;
     // keep thin strokes from vanishing in small mip levels
-    vec2 dx = dFdx(uv * uAtlasSize), dy = dFdy(uv * uAtlasSize);
+    vec2 dx = dFdx(uv.xy * uAtlasSize), dy = dFdy(uv.xy * uAtlasSize);
     float lod = max(0.0, 0.5 * log2(max(dot(dx, dx), dot(dy, dy))));
     a *= 1.0 + lod * 0.28;
     float th = mix(1.0, 0.42, vVis);
@@ -161,7 +171,7 @@ export const glowVertex = vertex
 export const glowFragment = fragHead + /* glsl */ `
   void main() {
     if (vFly < 0.01 || vVis < 0.01) discard;
-    float halo = texture2D(uMap, atlasUv(), 2.5).a;
+    float halo = texture(uMap, atlasUv(), 2.5).r;
     gl_FragColor = vec4(vColor * halo * vFly * vVis * 0.35, 1.0);
   }
 `
@@ -169,7 +179,7 @@ export const glowFragment = fragHead + /* glsl */ `
 // PICK — never shown: writes each line's number as a colour, to find the line under the pointer
 export const pickFragment = fragHead + /* glsl */ `
   void main() {
-    if (vVis < 0.5 || texture2D(uMap, atlasUv()).a < 0.3) discard;
+    if (vVis < 0.5 || texture(uMap, atlasUv()).r < 0.3) discard;
     float n = vId + 1.0;
     gl_FragColor = vec4(mod(n, 256.0), mod(floor(n / 256.0), 256.0), floor(n / 65536.0), 255.0) / 255.0;
   }

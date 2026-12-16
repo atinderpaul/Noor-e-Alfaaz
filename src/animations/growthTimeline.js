@@ -32,7 +32,7 @@ export function createGrowthTimeline(u, cam, { onComplete } = {}) {
     .to(cam, { radius: 7.2, az: 68, el: 14, duration: 10, ease: 'sine.inOut' }, 0)
     .to(cam, { radius: 9.2, az: 112, el: 19, duration: 6, ease: 'sine.inOut' }, 10)
     .to(cam, { radius: 10.5, az: 162, el: 30, follow: 0.6, ty: 5.6, duration: 7, ease: 'sine.inOut' }, 16)
-    .to(cam, { radius: 23, az: 206, el: 6, follow: 0, ty: 1.4, duration: 4, ease: 'sine.inOut' }, 23)
-    .to(cam, { radius: 21, az: 236, el: 5, ty: 0.6, duration: 3, ease: 'sine.inOut' }, 27)
+    .to(cam, { radius: 23, az: 206, el: 6, follow: 0, ty: 2.4, duration: 4, ease: 'sine.inOut' }, 23)
+    .to(cam, { radius: 21, az: 236, el: 5, ty: 2.1, duration: 3, ease: 'sine.inOut' }, 27)
   return tl
 }

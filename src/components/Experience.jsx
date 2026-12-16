@@ -4,7 +4,7 @@ import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import TypographyFlower from './TypographyFlower'
 import ReflectiveFloor from './ReflectiveFloor'
-import ParticleSystem from './ParticleSystem'
+import NightSky from './NightSky'
 import CameraController from './CameraController'
 import { createGrowthTimeline } from '../animations/growthTimeline'
 import { STEM } from '../utils/petalCoordinates'
@@ -20,7 +20,7 @@ function Lighting() {
   )
 }
 
-export default function Experience({ atlas, flower, playId, free, onFree, onPick, mark, apiRef }) {
+export default function Experience({ atlas, flower, playId, free, onFree, onPick, mark, apiRef, small }) {
   const pick = useRef()
   const uniforms = useMemo(
     () => ({
@@ -63,9 +63,9 @@ export default function Experience({ atlas, flower, playId, free, onFree, onPick
       <fogExp2 attach="fog" args={['#070306', 0.03]} />
       <Lighting />
       <TypographyFlower atlas={atlas} flower={flower} uniforms={uniforms} pickRef={pick} />
-      <ParticleSystem uniforms={uniforms} />
-      <ReflectiveFloor />
-      <CameraController cam={cam} uniforms={uniforms} flower={flower} pick={pick} free={free} onFree={onFree} onPick={onPick} apiRef={apiRef} />
+      <NightSky uniforms={uniforms} />
+      <ReflectiveFloor resolution={small ? 512 : 1024} />
+      <CameraController cam={cam} uniforms={uniforms} flower={flower} pick={pick} free={free} onFree={onFree} onPick={onPick} mark={mark} apiRef={apiRef} />
       <EffectComposer multisampling={4}>
         <Bloom mipmapBlur luminanceThreshold={0.86} luminanceSmoothing={0.2} intensity={0.35} radius={0.6} />
         <Vignette eskil={false} offset={0.3} darkness={0.6} />

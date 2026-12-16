@@ -16,25 +16,33 @@ export function rng32(seed) {
   }
 }
 
-/** Shuffled rotation through every language, so all cultures appear evenly everywhere. */
+/**
+ * Deals out the lines so that every poet gets an equal share of the flower, and no line
+ * comes round again until all the others by the same poet have been used.
+ */
+const SHARE = { few: 0.14, phrase: 0.8 } // of one poet's share
 export class Picker {
   constructor(entries, rnd) {
-    this.entries = entries
     this.rnd = rnd
-    this.bag = []
+    this.groups = Object.entries(entries.reduce((m, e) => { (m[e.group] ||= []).push(e); return m }, {}))
+      .map(([key, all]) => ({ all, bag: [], used: 0, share: SHARE[key] || 1 }))
   }
-  refill() {
-    const b = this.entries.slice()
+  refill(g) {
+    const b = g.all.slice()
     for (let i = b.length - 1; i > 0; i--) {
       const j = Math.floor(this.rnd() * (i + 1))
       ;[b[i], b[j]] = [b[j], b[i]]
     }
-    this.bag.push(...b)
+    g.bag.push(...b)
   }
   next(maxAspect = Infinity) {
-    if (this.bag.length < 24) this.refill()
-    for (let i = 0; i < 24; i++) {
-      if (this.bag[i].aspect <= maxAspect) return this.bag.splice(i, 1)[0]
+    this.groups.sort((a, b) => a.used - b.used)
+    for (const g of this.groups) {
+      if (g.bag.length < 8) this.refill(g)
+      const i = g.bag.findIndex((e) => e.aspect <= maxAspect)
+      if (i < 0) continue
+      g.used += 1 / g.share
+      return g.bag.splice(i, 1)[0]
     }
     return null
   }
